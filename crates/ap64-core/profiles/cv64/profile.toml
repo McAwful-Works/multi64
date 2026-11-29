@@ -11,10 +11,12 @@ randomizer = "Archipelago's Castlevania 64 world"
 connector = "generic"     # Archipelago's BizHawk Client
 
 # The world ships with Archipelago, so its release is Archipelago's. A different one
-# installed is noted, not refused.
+# installed is noted, not refused. Measured on 0.6.7. 0.6.8 leaves worlds/cv64 as it was,
+# and changes nothing BizHawk Client sends: its Lua connector only raises the newest BizHawk
+# it names, and its context drops a field nothing here reads.
 [measured]
 world = "Archipelago"
-version = "0.6.7"
+version = "0.6.8"
 
 [agent]
 image = "agent.bin"

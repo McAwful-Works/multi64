@@ -1,4 +1,5 @@
-# Ocarina of Time (NTSC 1.0) seeds of Archipelago's OoT world (OoTR's payload, AP 0.6.7).
+# Ocarina of Time (NTSC 1.0) seeds of Archipelago's OoT world (OoTR's payload, as AP 0.6.7 and
+# 0.6.8 ship it).
 # Blobs: agent/build.sh oot (see BUILD_REV). Offsets are in the decompressed image, where a
 # file's vrom and its ROM offset are the same.
 #
@@ -22,10 +23,12 @@ kind = "yaz0_dmadata"
 table = 0x7430
 
 # The world ships with Archipelago, so its release is Archipelago's. A different one
-# installed is noted, not refused.
+# installed is noted, not refused. Measured on 0.6.7. 0.6.8 only renames a variable in two
+# of worlds/oot's generation files, and leaves its ROM code and data/lua/connector_oot.lua,
+# which connectors/oot forks, as they were.
 [measured]
 world = "Archipelago"
-version = "0.6.7"
+version = "0.6.8"
 
 [agent]
 image = "agent.bin"

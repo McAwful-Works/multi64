@@ -19,9 +19,13 @@ notes = [
     "Items arrive without the on-screen message BizHawk shows, and holding D-pad Down shows no stage tracker: both come from a script only BizHawk can run.",
 ]
 
+# The release this was measured against; a different one installed is noted, not refused.
+# Measured on 0.2.4. 0.2.5 changes only its client: the BizHawk Client handler spreads its
+# writes over six polls and autocompletes stages only on the map, at the same addresses. Its
+# ROM is byte for byte 0.2.4's (the same basepatch), so a seed is what was measured.
 [measured]
 world = "bomberman_hero.apworld"
-version = "0.2.4"
+version = "0.2.5"
 
 [agent]
 image = "agent.bin"
