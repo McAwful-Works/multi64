@@ -111,9 +111,8 @@ pub struct Status {
     pub detail_dev: String,
     /// The three things that have to be up, each as the session last saw it: `idle`, `waiting`,
     /// `ok` or `failed`. The bridge can also be `nobridge`, `nocart` or `notinstalled`, which say
-    /// which part of Multi64 is missing, and the AP client `needsfix`, `notinstalled` or
-    /// `notsetup`, from an [`AUTO`] session holding a game's client (`LINK_TEXT` in `main.js` has
-    /// the words).
+    /// which part of Multi64 is missing, and the AP client `needsfix` or `notinstalled`, from an
+    /// [`AUTO`] session holding a game's client (`LINK_TEXT` in `main.js` has the words).
     ///
     /// A single status line can only say what is happening now, which leaves the question a
     /// player actually has -- which part is not working -- to be inferred from it. These are
@@ -944,7 +943,8 @@ struct Hold {
     detail: String,
     /// The AP client row's state.
     client: &'static str,
-    setup: Option<ClientSetup>,
+    /// The client fix it is waiting on, for the page to offer.
+    setup: ClientSetup,
 }
 
 /// Whether `profile`'s client can be served now: `Ok` with what the page is worth telling (a
@@ -952,13 +952,6 @@ struct Hold {
 /// that keeps it from being served.
 fn client_ready(profile: &Profile, kind: Kind) -> Result<Option<ClientSetup>, Box<Hold>> {
     match kind {
-        Kind::Script(script) => script.listen_on().map(|_| None).map_err(|e| {
-            Box::new(Hold {
-                detail: e,
-                client: NOT_SET_UP,
-                setup: None,
-            })
-        }),
         Kind::Native(Native {
             client_fix: Some(fix),
             ..
@@ -973,7 +966,7 @@ fn client_ready(profile: &Profile, kind: Kind) -> Result<Option<ClientSetup>, Bo
                         profile.name
                     ),
                     client: NEEDS_FIX,
-                    setup: Some(setup),
+                    setup,
                 })),
                 "missing" => Err(Box::new(Hold {
                     detail: format!(
@@ -982,12 +975,12 @@ fn client_ready(profile: &Profile, kind: Kind) -> Result<Option<ClientSetup>, Bo
                         profile.name, fix.file
                     ),
                     client: NOT_INSTALLED,
-                    setup: Some(setup),
+                    setup,
                 })),
                 _ => Ok(Some(setup)),
             }
         }
-        Kind::Native(_) => Ok(None),
+        Kind::Script(_) | Kind::Native(_) => Ok(None),
     }
 }
 
@@ -1069,13 +1062,7 @@ impl Play {
                 .find(|b| b.profile.id == game_id)
                 .ok_or("choose a game")?
                 .clone();
-            let kind = kind(&game.profile.connector).ok_or("unknown connector")?;
-            // A client whose port is set up on this PC (the Project64 stand-in's, in its settings)
-            // cannot be served until it is, and saying so now beats a session that cannot listen.
-            // An AUTO session asks once it knows the game (client_ready).
-            if let Kind::Script(script) = kind {
-                script.listen_on()?;
-            }
+            kind(&game.profile.connector).ok_or("unknown connector")?;
             Choice::Game(Box::new(game))
         };
         // A new session starts a new log: what the last one did is not this one's history.
@@ -1168,9 +1155,6 @@ const NO_BRIDGE: &str = "nobridge";
 const NOT_INSTALLED: &str = "notinstalled";
 /// The AP client of a game an [`AUTO`] session found needs AP64's fix before it can connect.
 const NEEDS_FIX: &str = "needsfix";
-/// The AP client of a game an [`AUTO`] session found has a port that is not set up on this PC
-/// (the Project64 stand-in's, in Project64's settings).
-const NOT_SET_UP: &str = "notsetup";
 
 /// The Multi64 app's process, which is what a player installed and started.
 const MULTI64_PROCESS: &str = if cfg!(windows) {
@@ -1766,13 +1750,9 @@ fn session(
                 set(&|s| {
                     s.state = "client-setup".into();
                     s.detail = hold.detail.clone();
-                    s.detail_dev = hold
-                        .setup
-                        .as_ref()
-                        .map(|c| c.technical.clone())
-                        .unwrap_or_default();
+                    s.detail_dev = hold.setup.technical.clone();
                     s.client = hold.client.into();
-                    s.client_setup = hold.setup.clone();
+                    s.client_setup = Some(hold.setup.clone());
                 });
                 let until = Instant::now() + CLIENT_RECHECK;
                 let mut probed = Instant::now();
@@ -2072,9 +2052,9 @@ fn session(
             }
         };
         let result = match (kind, &connector) {
-            (Kind::Script(script), Some(connector)) => script
-                .listen_on()
-                .and_then(|ports| server::serve(connector, &ports, &stops.serve, &mut on_event)),
+            (Kind::Script(script), Some(connector)) => {
+                server::serve(connector, script.ports, &stops.serve, &mut on_event)
+            }
             // The cart stays on this thread, and each call borrows it only for its length, so
             // the handler's own borrows above never overlap one of these.
             (Kind::Native(native), _) => match &native.protocol {
@@ -2550,7 +2530,7 @@ mod tests {
         let hold = client_ready(dk64, Kind::Native(native)).err().unwrap();
         assert_eq!(hold.client, NOT_INSTALLED);
         assert!(hold.detail.contains("Donkey Kong 64") && hold.detail.contains("w.apworld"));
-        assert_eq!(hold.setup.unwrap().state, "missing");
+        assert_eq!(hold.setup.state, "missing");
         // A client with nothing to fix is served at once.
         let plain = Native {
             client_fix: None,

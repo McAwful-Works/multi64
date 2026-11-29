@@ -493,8 +493,8 @@ agent and the specs name no game; everything that does lives in these crates.
 | `crates/ap64-core/tools/<game>/` | BizHawk probe scripts for checking a patched ROM before it goes on a cart |
 | [`crates/ap64-cli`](../ap64-cli) | `ap64-patch`, a thin command line over the core |
 | [`crates/ap64-cart`](../ap64-cart) | M64P over multi64d: RDRAM reads and writes, cart ROM reads (cached), retry and reconnect |
-| [`crates/ap64-connector`](../ap64-connector) | Embedded Lua running a connector script, the `ap64` API it calls, the TCP side the client connects to; and the native connectors AP64 runs itself (RetroArch Network Commands over UDP, for Donkey Kong 64 and Banjo-Tooie; a TCP relay to a ROM that speaks for itself, for Star Fox 64); and a stand-in for a Project64 memory-bridge script, written for Pokémon Snap's client before its world's 0.10.0 and used by no profile now |
-| `crates/ap64-connector/connectors/<id>/` | Forked Archipelago connector scripts (MIT), and `pj64`, written against the script it stands in for; each with `UPSTREAM` provenance |
+| [`crates/ap64-connector`](../ap64-connector) | Embedded Lua running a connector script, the `ap64` API it calls, the TCP side the client connects to; and the native connectors AP64 runs itself (RetroArch Network Commands over UDP, for Donkey Kong 64 and Banjo-Tooie; a TCP relay to a ROM that speaks for itself, for Star Fox 64) |
+| `crates/ap64-connector/connectors/<id>/` | Forked Archipelago connector scripts (MIT), each with `UPSTREAM` provenance |
 
 A profile's blobs are this repository's own cart agent ([`n64/agent`](../../n64/agent/README.md),
 with the M64P handler from `n64/test-rom`), built flat at the profile's addresses with the

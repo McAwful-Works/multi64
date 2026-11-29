@@ -480,7 +480,6 @@ const LINK_TEXT = {
     // Only from Auto-detect, which settles a found game's client where Start settles a chosen one's.
     needsfix: "Needs a one-time fix",
     notinstalled: "Not installed",
-    notsetup: "Not set up",
   },
 };
 
