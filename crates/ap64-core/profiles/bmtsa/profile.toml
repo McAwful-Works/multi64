@@ -12,9 +12,13 @@ cic = "6102"
 randomizer = "Happyhappyism and SavageWizzrobe's Bomberman The Second Attack world"
 connector = "generic"     # Archipelago's BizHawk Client
 
+# The release this was measured against; a different one installed is noted, not refused.
+# Measured on 1.0.2. 1.0.3 changes only its logic (the Warship Key's name and Noah's access
+# rule); its basepatch and ROM adjuster are byte for byte 1.0.2's, so a seed is what was
+# measured.
 [measured]
 world = "bomberman_tsa.apworld"
-version = "1.0.2"
+version = "1.0.3"
 
 # The world's seed is not finished until its ROM adjuster has run: BizHawk Client does it
 # the first time it connects, unpacking the ROM with the world's pack.exe, rewriting the

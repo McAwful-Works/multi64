@@ -12,7 +12,9 @@ randomizer = "Archipelago's Mario Kart 64 world"
 connector = "generic"     # Archipelago's BizHawk Client
 
 # The world declares no version, but stamps its release in the header name. A seed
-# naming another is noted, not refused.
+# naming another is noted, not refused. Measured against mk64/0.2.6. 0.2.7 names the same,
+# and its ROM differs from 0.2.6's in 3 bytes, at 0xC139EF: two Yoshi Valley item spots in
+# the course data, nothing AP64 relies on. It passes every pin below.
 [measured]
 header_name = "MK64 ARCHIPELAGO 0.2"
 
