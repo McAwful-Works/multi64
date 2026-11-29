@@ -467,17 +467,16 @@ mod tests {
     }
 
     /// Every profile says which randomizer release it was measured against, so a seed from
-    /// another can be pointed out (#292). Two cannot, and their profiles say so: Paper Mario's
-    /// world declares no version and its ROM carries none, and Star Fox 64's declares none
-    /// either and keeps its version in its payload, where the ROM and its client check each
-    /// other's in their handshake.
+    /// another can be pointed out (#292). One cannot, and its profile says so: Star Fox 64's
+    /// world declares no version and keeps it in its payload, where the ROM and its client
+    /// check each other's in their handshake. Paper Mario's declared none before 0.7.0.
     #[test]
     fn every_profile_records_the_release_it_was_measured_against() {
         let mut bundles = builtin().unwrap();
         bundles.extend(withheld().unwrap());
         for b in &bundles {
             let p = &b.profile;
-            let cannot = ["pmr", "sf64"].contains(&p.id.as_str());
+            let cannot = p.id == "sf64";
             assert_eq!(p.measured.is_some(), !cannot, "{}", p.id);
         }
     }
