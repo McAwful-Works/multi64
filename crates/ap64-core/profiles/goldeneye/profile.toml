@@ -33,6 +33,12 @@ notes = [
 ]
 
 # The release this was measured against; a different one installed is noted, not refused.
+# Release v0.2 (tag "v0,2") still declares world_version 0.1.1, so this cannot tell the two
+# apart; the pins are the guard. Its ROM passes all of them: it adds two Surface 2 hooks that
+# enter the world's loader with $t9 set, which the stub's loader serves like the others, and
+# its new code at 0x8007FC20 and 0x8007FD00 is inside the 0xB80 bytes the stub copies. Played
+# on the SC64 on 2026-11-28: a v0.2 seed starting at Surface 2 booted, its Special Timed Mine
+# was named, thrown as a mine and went off once placed on its target, and checks went out.
 [measured]
 world = "goldeneye.apworld"
 version = "0.1.1"
