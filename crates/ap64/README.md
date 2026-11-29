@@ -28,7 +28,12 @@ Bomberman 64: The Second Attack and Star Fox 64 on 2026-09-27, GoldenEye 007 on 
 Pokémon Snap on 2026-10-18):
 
 - **Castlevania 64 (US 1.0)**, through Archipelago's BizHawk Client.
-- **Paper Mario (US 1.0)** with the Paper Mario Randomizer, through BizHawk Client.
+- **Paper Mario (US 1.0)** with the Paper Mario Randomizer, through BizHawk Client. From the
+  world's 0.7.0, Archipelago's Open Patch also starts the world's own Paper Mario Client,
+  which AP64 does not serve: close it, or set `paper_mario_settings` → `client_start` in
+  Archipelago's `host.yaml` to `false`. That release hands the game a batch of received
+  items in one write, which AP64 sends to the cart as one request. A 0.7.0 seed was played
+  on 2026-11-29 for 9 checks, with 8 starting items arriving together.
 - **Ocarina of Time (NTSC 1.0)**, Archipelago's OoT world, through OoT Client. The agent is
   loaded with the randomizer's payload; the connector is a fork of Archipelago's OoT connector.
   The patch is made in the decompressed game, but only the files it changes are stored
@@ -463,10 +468,10 @@ different one, AP64 says so. That goes in the Patch dialog, as a `[warn]` line f
 `ap64-patch`, and in the session log at Start. It is a note, not a refusal: most releases
 change nothing AP64 depends on. It just means the seed is one AP64 has not been tested with.
 The world's version is its `world_version`, or Archipelago's own for a world that ships
-with it. Paper Mario's world declares no version, so it gets no note. Where the world is
-installed in more than one place (the folders Start looks in, above), every copy is compared,
-since AP64 cannot tell which one the AP client will run: the note appears when any copy is a
-different release, and names each copy that is, by where it is.
+with it. A copy that declares no version, as Paper Mario's did before 0.7.0, gets no note.
+Where the world is installed in more than one place (the folders Start looks in, above),
+every copy is compared, since AP64 cannot tell which one the AP client will run: the note
+appears when any copy is a different release, and names each copy that is, by where it is.
 
 Those checks are all of the ROM, but the agent runs from RAM, and a randomizer release that
 starts using more RAM can overwrite it with every check above still passing. So on the

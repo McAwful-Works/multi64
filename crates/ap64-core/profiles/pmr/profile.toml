@@ -10,8 +10,24 @@ cic = "6103"
 randomizer = "Paper Mario Randomizer (papermario.apworld)"
 connector = "generic"     # Archipelago's BizHawk Client
 
-# No [measured]: papermario.apworld declares no version and the ROM carries none, so a
-# seed from another release cannot be told apart here. The pins are the only guard.
+# From 0.7.0 the world also has its own Paper Mario Client, built on EmuLoader, and Archipelago's
+# Open Patch starts it unless host.yaml's paper_mario_settings.client_start is false. AP64 does
+# not serve that client; the world still registers its BizHawk Client handler, which it does.
+# 0.7.0 hands the game up to 128 received items in one write, which AP64 sends as one request.
+notes = [
+    "Open BizHawk Client from the Archipelago Launcher, not Paper Mario Client: AP64 serves only BizHawk Client.",
+    "From the world's 0.7.0, Open Patch also starts Paper Mario Client. To stop that, set paper_mario_settings, client_start to false in Archipelago's host.yaml, or close it.",
+]
+
+# The release this was measured against; a different one installed is noted, not refused.
+# Releases before 0.7.0 declare no version, and the ROM carries none, so a seed of one cannot be
+# told apart from 0.7.0's here; the pins are the guard. 0.6.7's ROM and 0.7.0's both pass them.
+# 0.7.0's code forms Expansion Pak addresses only where 0.6.7's did: its own, at 0x8041xxxx to
+# 0x8045xxxx, and the same few above them, none near the agent. Played on the SC64 on
+# 2026-11-29 through BizHawk Client: 9 checks, and 8 starting items received as one batch.
+[measured]
+world = "papermario.apworld"
+version = "0.7.0"
 
 [agent]
 image = "agent.bin"
