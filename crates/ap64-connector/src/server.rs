@@ -1,11 +1,9 @@
 //! The TCP side: where Archipelago's client finds the connector.
 //!
-//! The client looks for it on localhost and speaks newline-delimited text. Most clients
-//! scan a port range, and this binds the first free port in it; one that keeps its port in
-//! Project64's settings, as Pokémon Snap's did before its world's 0.10.0 ([`crate::pj64`]),
-//! goes to that one port, which is then the whole range. Either way it binds IPv4, and IPv6
-//! where it can, since "localhost" may resolve to either, accepts one client at a time, and
-//! hands each line to the [`Connector`].
+//! The client looks for it on localhost and speaks newline-delimited text. Each client scans
+//! a fixed port range, which may be one port, and this binds the first free port in it. It
+//! binds IPv4, and IPv6 where it can, since "localhost" may resolve to either, accepts one
+//! client at a time, and hands each line to the [`Connector`].
 //!
 //! A newer connection replaces the current one. A client that restarts is often
 //! seen connecting again before its old socket is noticed closed, and the old one

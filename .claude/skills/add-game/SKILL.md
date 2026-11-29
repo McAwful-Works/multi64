@@ -70,11 +70,11 @@ up, which no reading of the code had caught.
 A client that talks to a script in an emulator other than BizHawk is reachable the same way when
 that script only reads and writes memory. Pokémon Snap's client before its world's 0.10.0 loaded
 a JavaScript bridge into Project64, and AP64 answered its line protocol as a connector script
-(`connectors/pj64`,
-[host-connector.md §12](../../../docs/integration/host-connector.md#12-standing-in-for-an-emulators-memory-bridge-script)).
+([host-connector.md §12](../../../docs/integration/host-connector.md#12-standing-in-for-an-emulators-memory-bridge-script)).
 Look for where the client keeps its port: Snap's was in Project64's settings file, so the player
 needed Project64 installed even though it never ran. Check a world's later releases too: from
-0.10.0 Snap's client also speaks BizHawk Client's protocol, and the generic connector serves it.
+0.10.0 Snap's client also speaks BizHawk Client's protocol, and the generic connector serves it,
+so AP64 dropped the stand-in. Prefer a world's BizHawk path wherever it has one.
 
 A world can also be easy to miss. Pokémon Snap's real world is nielrenned's
 PokemonSnap_Archipelago, listed in the Archipelago index; a search for the game's name on GitHub

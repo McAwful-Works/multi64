@@ -40,8 +40,8 @@ and a stand-in can answer those. §10 covers what changes.
 And a script that does no game logic at all, only moving packets between the client and buffers
 in the game's RAM, needs no stand-in: the stand-in's job is the script's, done from the cart. §11
 covers that. A client that talks to a memory-bridge script of its own in another emulator, such as
-Project64, can be served the same way as a BizHawk one, by standing in for that script; §12 covers
-that.
+Project64, can be served the same way as a BizHawk one, by standing in for that script; §12 records
+how AP64 once did.
 
 ## 2. Be the emulator, not correct
 
@@ -267,31 +267,31 @@ What matters here:
 ## 12. Standing in for an emulator's memory-bridge script
 
 Some clients talk to a small script of their own inside an emulator other than BizHawk, which
-does no game logic and only reads and writes memory for them. Pokémon Snap's world loads one
-into Project64's debugger: one request per line, `<id>:<command>`, answered `<id>:<payload>`,
-for `read`, `write`, `dict` and `romInfo`. Where the world's ROM does all of the game's work,
-that script is the whole of what a stand-in replaces, and AP64 answers it as a connector script
-([`connectors/pj64`](../../crates/ap64-connector/connectors/pj64/connector.lua)), each request
-one read or one write to the cart. From the world's 0.10.0 its client can reach the game as a
-BizHawk Client handler instead, which the generic connector serves, and AP64's Snap profile uses
-that; the stand-in is kept, and no profile uses it now.
+does no game logic and only reads and writes memory for them. Pokémon Snap's world, before its
+0.10.0, loaded one into Project64's debugger: one request per line, `<id>:<command>`, answered
+`<id>:<payload>`, for `read`, `write`, `dict` and `romInfo`. Where the world's ROM does all of the
+game's work, that script is the whole of what a stand-in replaces, and AP64 once answered it as a
+connector script, each request one read or one write to the cart. From 0.10.0 Snap's client
+reaches the game as a BizHawk Client handler instead, which the generic connector serves, so AP64
+no longer has that stand-in. What it took is below, for the next client of this kind.
 
 What matters here:
 
-- **Find the port where the client finds it.** Pokémon Snap's client picks its port at random on
-  its first run and keeps it in Project64's own settings file, and reads it back from there each
-  time ([`pj64.rs`](../../crates/ap64-connector/src/pj64.rs)). The stand-in reads the same file
-  and listens there; it never writes it, since the client rewrites it on every start.
-- **Parse what the client sends, not what the script's own code suggests.** The client builds
+- **Find the port where the client finds it.** Pokémon Snap's client picked its port at random
+  on its first run, kept it in Project64's own settings file, and read it back from there each
+  time. The stand-in read the same file and listened there; it never wrote it, since the client
+  rewrote it on every start. A port kept that way also means the player needs the emulator
+  installed, though it never runs.
+- **Parse what the client sends, not what the script's own code suggests.** Snap's client built
   addresses with Python's `hex()`, `0x` and all, which JavaScript's `parseInt(s, 16)` accepts
   and Lua's `tonumber(s, 16)` does not. Test against the client's exact lines.
-- **Answer errors the way the script does.** The client raises a payload that begins `Invalid`
-  or `Unknown` as a script error, and checks each reply's id against its request's, so a reply
-  is never taken for another one's. It waits 5 seconds for each; a cart answers in tens of
+- **Answer errors the way the script does.** Snap's client raised a payload that began `Invalid`
+  or `Unknown` as a script error, and checked each reply's id against its request's, so a reply
+  was never taken for another one's. It waited 5 seconds for each; a cart answers in tens of
   milliseconds.
 - **Mind how the script's text becomes bytes.** A JavaScript string is UTF-16, and the socket
   carries it as UTF-8: a script that builds a reply from memory with `String.fromCharCode`
   sends a byte past `0x7F` as the character with that code, two bytes on the wire, and the
   client decodes it back. Sending the raw byte instead is not UTF-8, and a stand-in whose
-  replies must be text, as a Lua script's are here, cannot send it at all. The same goes the
+  replies must be text, as a Lua script's were, cannot send it at all. The same goes the
   other way, for text written to memory, a byte from each UTF-16 unit.
