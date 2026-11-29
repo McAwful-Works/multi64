@@ -1242,14 +1242,15 @@ fn start_multi64(log: &Log) {
 /// not answering where AP64 is looking, which is not.
 fn multi64_app_running() -> bool {
     use sysinfo::{ProcessRefreshKind, RefreshKind, System};
-    let sys = System::new_with_specifics(
-        RefreshKind::nothing().with_processes(ProcessRefreshKind::nothing()),
-    );
-    // Whole name, not a prefix: the daemon beside it is `multi64d`, and counting that as the
-    // app would report the one thing this exists to tell apart.
-    sys.processes()
-        .values()
-        .any(|p| p.name().eq_ignore_ascii_case(MULTI64_PROCESS))
+    // A process list that cannot be read counts as not running, as an empty one would.
+    System::new_with_specifics(RefreshKind::nothing().with_processes(ProcessRefreshKind::nothing()))
+        .is_ok_and(|sys| {
+            // Whole name, not a prefix: the daemon beside it is `multi64d`, and counting that as
+            // the app would report the one thing this exists to tell apart.
+            sys.processes()
+                .values()
+                .any(|p| p.name().eq_ignore_ascii_case(MULTI64_PROCESS))
+        })
 }
 
 /// How often counters are pushed to the page while playing.
@@ -2566,13 +2567,13 @@ mod tests {
         use sysinfo::{ProcessRefreshKind, RefreshKind, System};
         let sys = System::new_with_specifics(
             RefreshKind::nothing().with_processes(ProcessRefreshKind::nothing()),
-        );
-        let me = sysinfo::get_current_pid().and_then(|pid| {
-            sys.process(pid)
-                .map(|p| p.name().to_string_lossy().to_string())
-                .ok_or("no such process")
-        });
-        let me = me.expect("this process is running");
+        )
+        .expect("the process list can be read");
+        let pid = sysinfo::get_current_pid().expect("this process has a pid");
+        let me = sys
+            .process(pid)
+            .map(|p| p.name().to_string_lossy().to_string())
+            .expect("this process is running");
         let exe = std::env::current_exe().expect("this process has a path");
         let file_name = exe.file_name().unwrap().to_string_lossy().to_string();
         // A prefix, not the whole string: Linux reports `comm`, which the kernel caps at 15
