@@ -176,26 +176,27 @@ Pokémon Snap on 2026-10-18):
   progressive weapons in every starting loadout and the debrief returning to the mission map.
   The world's client can stop polling while it still shows connected; the notes at Start
   say to reopen it.
-- **Pokémon Snap (US)**, nielrenned's Pokémon Snap world, through its Pokemon Snap Client. The
-  world does all of the game's work in the ROM, built from a fork of the decomp: a segment it
-  appends to the ROM and loads into the Expansion Pak at boot, which the game needs for it. Its
-  client reaches the game through a JavaScript memory bridge it loads into Project64, which
-  answers reads and writes over a line protocol on localhost, and AP64 answers that protocol in
-  its place. The client connects to a port it picks on its first run and keeps in Project64's
-  own settings file, so **Project64 has to be installed**, though it never runs: set
-  `pokemon_snap_options` → `emulator_settings` → `path` in Archipelago's `host.yaml` to its
-  `Project64.exe`, and `auto_start` to `false`, then open the client once before the first
-  Start. AP64 reads the port from that file and never writes it. The client logs in by itself,
-  with the slot name it reads from the ROM. The agent's hook is the first call in the game's
+- **Pokémon Snap (US)**, nielrenned's Pokémon Snap world, 0.10.0 or later, through its Pokemon
+  Snap Client. The world does all of the game's work in the ROM, built from a fork of the
+  decomp: a segment it appends to the ROM and loads into the Expansion Pak at boot, which the
+  game needs for it. From 0.10.0 the client reaches the game as a BizHawk Client handler, which
+  AP64 serves as it does Castlevania 64's, when `pokemon_snap_options` → `use_pj64` in
+  Archipelago's `host.yaml` is `false`, the default since 0.10.0. Open Pokemon Snap Client, not
+  BizHawk Client: the handler is registered by Pokemon Snap Client alone, so BizHawk Client
+  does not know the game. Earlier releases reached the game only through a memory bridge in
+  Project64, and AP64 no longer serves them. The client logs in by itself, with the slot name
+  it reads from the ROM. The agent's hook is the first call in the game's
   frame loop, in both of the loop's copies, and its stub is a dead function in the game's DMA
   code, all untouched by the world.
   The stub copies the agent with the game's ROM routine, which clears only the data cache, and
   then invalidates the instruction cache over it, as the game's own loader does for its code.
   Played for 19 checks across Volcano and Beach, among them pictures with the technique and
   multiple bonuses and both of Volcano's signs, with Beach and the Apples received and
-  working and Oak's unlock dialogs playing. That play was before the stub invalidated the
-  instruction cache and before the loop's second copy was hooked; neither has yet been played
-  on a console.
+  working and Oak's unlock dialogs playing, through the world's 0.8.0 and its Project64 path.
+  That play was before the stub invalidated the instruction cache and before the loop's second
+  copy was hooked. A seed of 0.10.0, through its BizHawk path and on a build with both, was
+  played on 2026-11-28 for 17 checks, among them the River's secret exit, with items received
+  and the album opened.
 
 Written, but **not offered in the app**, because the game cannot be played through yet.
 Kept in the tree and checked by the same tests as the rest (`ap64_core::withheld`), so
@@ -317,17 +318,6 @@ and the session log says so once:
   a ROM AP64 added the agent to, and an Expansion Pak. On an EverDrive it says what it says for
   any game there, and the log adds the Pak.
 
-For Pokémon Snap, Start first looks for the port its client will connect to (above), and
-refuses until it can find it (with Auto-detect, the session holds its client instead, as below), saying what is missing: the Project64 path in `host.yaml`, or a
-client never opened. It looks in `AP64_ARCHIPELAGO_DIR` if it is set, then
-`%ProgramData%\Archipelago` and `%LOCALAPPDATA%\Archipelago`, as for the worlds below, and
-takes the port from the first whose `host.yaml` names a Project64 with one; a relative path is
-taken from that folder. The port is `psnap_ap_port` under `[Debugger]` in
-`Config\Project64.cfg` beside the `Project64.exe` named there. A folder that cannot say, its
-`host.yaml` naming no Project64 or one whose settings are missing or hold no port, is passed
-over for the next, and only if none can say does Start refuse, naming each `host.yaml` and
-what it lacked.
-
 Before a session begins, Start may ask about two things, one at a time. First, a fix the game's
 Archipelago client needs (Donkey Kong 64 and Banjo-Tooie, above). For those two games Start
 looks for the installed world (`dk64.apworld`, `banjo_tooie.apworld`) in `custom_worlds` and
@@ -355,8 +345,8 @@ the console stops running its game is dropped, and comes back with the game. Unt
 made the session holds that game's client: nothing is served, and the AP client row says **Needs a
 one-time fix**. **Fix** in the dialog makes it, and the session carries on at once; **Cancel** leaves it
 holding, and Stop then Start offers the fix again. A world that is not installed (**Not
-installed**), or Pokémon Snap's port not set up (**Not set up**), holds the client the same way,
-and is looked at again every 30 seconds, so the session carries on by itself once it is in place.
+installed**) holds the client the same way, and is looked at again every 30 seconds, so the
+session carries on by itself once it is in place.
 A version of the world AP64 does not recognize is said under the menu, and the client is served.
 The notes have only **Got it**, since the session is already running. A session holding a client
 still watches the cart, and goes back to waiting for the console if it stops answering.
@@ -503,7 +493,7 @@ agent and the specs name no game; everything that does lives in these crates.
 | `crates/ap64-core/tools/<game>/` | BizHawk probe scripts for checking a patched ROM before it goes on a cart |
 | [`crates/ap64-cli`](../ap64-cli) | `ap64-patch`, a thin command line over the core |
 | [`crates/ap64-cart`](../ap64-cart) | M64P over multi64d: RDRAM reads and writes, cart ROM reads (cached), retry and reconnect |
-| [`crates/ap64-connector`](../ap64-connector) | Embedded Lua running a connector script, the `ap64` API it calls, the TCP side the client connects to; and the native connectors AP64 runs itself (RetroArch Network Commands over UDP, for Donkey Kong 64 and Banjo-Tooie; a TCP relay to a ROM that speaks for itself, for Star Fox 64); and a stand-in for a Project64 memory-bridge script, for Pokémon Snap |
+| [`crates/ap64-connector`](../ap64-connector) | Embedded Lua running a connector script, the `ap64` API it calls, the TCP side the client connects to; and the native connectors AP64 runs itself (RetroArch Network Commands over UDP, for Donkey Kong 64 and Banjo-Tooie; a TCP relay to a ROM that speaks for itself, for Star Fox 64); and a stand-in for a Project64 memory-bridge script, written for Pokémon Snap's client before its world's 0.10.0 and used by no profile now |
 | `crates/ap64-connector/connectors/<id>/` | Forked Archipelago connector scripts (MIT), and `pj64`, written against the script it stands in for; each with `UPSTREAM` provenance |
 
 A profile's blobs are this repository's own cart agent ([`n64/agent`](../../n64/agent/README.md),

@@ -14,7 +14,9 @@
 //!
 //! A client that talks to a Project64 memory-bridge script is a script connector too: AP64
 //! answers that script's line protocol in its place ([`PJ64`]), on the port the client keeps in
-//! Project64's settings ([`pj64`]): Pokémon Snap.
+//! Project64's settings ([`pj64`]). It was written for Pokémon Snap's client before that world's
+//! 0.10.0, which reaches the game as a BizHawk Client handler instead ([`GENERIC`]); no profile
+//! uses it now.
 //!
 //! # The `ap64` table
 //!
@@ -125,9 +127,10 @@ pub const OOT: Script = Script {
     client_timeout: None,
 };
 
-/// For a client that talks to a Project64 memory-bridge script: Pokémon Snap's, whose world's
-/// ROM does all of the game's work and whose script only reads and writes RAM. Its client
-/// connects to a port it picked and keeps in Project64's settings file ([`pj64`]).
+/// For a client that talks to a Project64 memory-bridge script: Pokémon Snap's before its
+/// world's 0.10.0, whose ROM does all of the game's work and whose script only reads and writes
+/// RAM. Its client connects to a port it picked and keeps in Project64's settings file
+/// ([`pj64`]). No profile uses it now: Snap's profile is on [`GENERIC`].
 pub const PJ64: Script = Script {
     id: "pj64",
     name: "Project64 memory bridge (Pokémon Snap)",

@@ -4,7 +4,8 @@
 #
 # The world's game logic is all in the ROM, built from that decomp: a segment it appends at ROM
 # 0x1000000 and loads into the Expansion Pak at 0x80400000, from a bootstrap over the game's SP
-# anti-tamper checks. Its client only reads and writes RAM, through a Project64 script.
+# anti-tamper checks. Its client only reads and writes RAM: from 0.10.0 through BizHawk
+# Client's protocol, as well as through the Project64 script it had before.
 #
 # The hook site and the stub are in main, and the world changes neither: every pinned region
 # below is byte for byte the retail game's. Both were chosen by measurement
@@ -17,29 +18,35 @@ game_code = "NPFE"
 version = 0
 cic = "6103"
 randomizer = "nielrenned's Pokemon Snap world"
-connector = "pj64"        # the world's client talks to a Project64 script; AP64 stands in for it
+connector = "generic"     # Pokemon Snap Client runs a BizHawk Client handler, from 0.10.0
 game_needs_expansion_pak = true   # the world's segment and state block live at 0x80400000
 
-# The client finds the game through Project64's settings file, which it reads and writes on
-# every start, and stops without one; it picks its port there on its first run. AP64 reads the
-# port from the same file (ap64-connector's pj64.rs), so Project64 has to be installed, though
-# it never runs. The client takes its slot name from the ROM, so it logs in once AP64 serves
-# the game.
+# Pokemon Snap Client picks its emulator from host.yaml's pokemon_snap_options.use_pj64: false,
+# the default from 0.10.0, runs a BizHawk Client handler, which the generic connector serves;
+# true talks to a Project64 script instead and never finds AP64. Earlier releases had only the
+# Project64 path. The handler is registered by Pokemon Snap Client alone, so the Launcher's own
+# BizHawk Client does not know the game. It checks the ROM's name, that the ROM reaches the
+# world's auth token (at 0x1000560) and that RDRAM is 8 MB, then logs in with that token.
 notes = [
-    "Pokemon Snap Client needs Project64 installed, only for its settings file: in Archipelago's host.yaml, set pokemon_snap_options, emulator_settings, path to your Project64.exe, and auto_start to false.",
-    "Open Pokemon Snap Client from the Archipelago Launcher. The first time, open it before pressing Start: it picks the port AP64 listens on.",
+    "Needs the world's 0.10.0 or later: earlier releases' client reaches the game only through Project64.",
+    "In Archipelago's host.yaml, pokemon_snap_options, use_pj64 must be false, the default since 0.10.0.",
+    "Open Pokemon Snap Client from the Archipelago Launcher, not BizHawk Client: only it knows the game.",
     "The client logs in on its own, with the slot name it reads from the game.",
 ]
 
 # The release this was measured against; a different one installed is noted, not refused.
+# 0.10.0's ROM passes every pin below as 0.8.0's did. Its segment grew to end at ROM 0x100517C,
+# and its state to 0x80405AD8 or so (a run-event table), still far below the agent. Played on
+# the SC64 on 2026-11-28 through Pokemon Snap Client's BizHawk path: 17 checks, items received,
+# and the album opened.
 [measured]
 world = "pokemon_snap.apworld"
-version = "0.8.0"
+version = "0.10.0"
 
 [agent]
 image = "agent.bin"
-rom = 0x1010000         # past the world's segment, appended at 0x1000000 (ends 0x1004360)
-vram = 0x80480000       # Expansion Pak, past the world's 5 pages; measured untouched in play
+rom = 0x1010000         # past the world's segment, appended at 0x1000000 (ends 0x100517C)
+vram = 0x80480000       # Expansion Pak, past the world's 6 pages; measured untouched in play
 min_ram = 0x800000
 
 [[require]]

@@ -272,7 +272,9 @@ into Project64's debugger: one request per line, `<id>:<command>`, answered `<id
 for `read`, `write`, `dict` and `romInfo`. Where the world's ROM does all of the game's work,
 that script is the whole of what a stand-in replaces, and AP64 answers it as a connector script
 ([`connectors/pj64`](../../crates/ap64-connector/connectors/pj64/connector.lua)), each request
-one read or one write to the cart.
+one read or one write to the cart. From the world's 0.10.0 its client can reach the game as a
+BizHawk Client handler instead, which the generic connector serves, and AP64's Snap profile uses
+that; the stand-in is kept, and no profile uses it now.
 
 What matters here:
 

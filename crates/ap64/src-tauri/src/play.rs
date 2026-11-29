@@ -1070,7 +1070,7 @@ impl Play {
                 .ok_or("choose a game")?
                 .clone();
             let kind = kind(&game.profile.connector).ok_or("unknown connector")?;
-            // A client whose port is set up on this PC (Pokémon Snap's, in Project64's settings)
+            // A client whose port is set up on this PC (the Project64 stand-in's, in its settings)
             // cannot be served until it is, and saying so now beats a session that cannot listen.
             // An AUTO session asks once it knows the game (client_ready).
             if let Kind::Script(script) = kind {
@@ -1169,7 +1169,7 @@ const NOT_INSTALLED: &str = "notinstalled";
 /// The AP client of a game an [`AUTO`] session found needs AP64's fix before it can connect.
 const NEEDS_FIX: &str = "needsfix";
 /// The AP client of a game an [`AUTO`] session found has a port that is not set up on this PC
-/// (Pokémon Snap's, in Project64's settings).
+/// (the Project64 stand-in's, in Project64's settings).
 const NOT_SET_UP: &str = "notsetup";
 
 /// The Multi64 app's process, which is what a player installed and started.
@@ -1364,7 +1364,7 @@ const NATIVE_SILENCE: Duration = Duration::from_secs(10);
 const SUMMARY_EVERY: Duration = Duration::from_secs(300);
 
 /// How often a session holding a game's client ([`Hold`]) looks again, short of being told a fix
-/// was made ([`Play::client_fixed`]): a world installed meanwhile, or Project64 set up.
+/// was made ([`Play::client_fixed`]): a world installed meanwhile, or a client's port set up.
 const CLIENT_RECHECK: Duration = Duration::from_secs(30);
 
 /// Probes a held session's cart may miss in a row before it is taken to have gone, and the
